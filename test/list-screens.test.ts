@@ -43,6 +43,8 @@ describe('list_screens', () => {
 
     expect(calls[0]).toEqual(['/v1/files/FILEKEY123', { depth: 2 }])
     const data = JSON.parse(textOf(result))
+    expect(data.fileName).toBe('AIM Design')
+    expect(data.hint).toContain('get_screen')
     expect(data.pages).toHaveLength(2)
     expect(data.pages[0].screens.map((s: any) => s.name)).toEqual(['Login', 'Home'])
     expect(data.pages[0].screens[0]).toMatchObject({ nodeId: '1:273', width: 375, height: 812 })
