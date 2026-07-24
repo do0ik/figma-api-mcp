@@ -36,4 +36,15 @@ describe('parseFigmaRef', () => {
   it('Figma URL이 아니면 에러', () => {
     expect(() => parseFigmaRef('https://example.com/whatever')).toThrow(/Figma/)
   })
+
+  it('Figma 도메인이 아니면 에러 (not-figma.example.com)', () => {
+    expect(() => parseFigmaRef('https://not-figma.example.com/design/abcDEF1234567890')).toThrow(
+      /Figma 도메인/,
+    )
+  })
+
+  it('figma.com (www 없음) 도메인도 정상 파싱', () => {
+    const ref = parseFigmaRef('https://figma.com/design/7uojx6Z3tpeCvuUWl1CAvg/Title')
+    expect(ref).toEqual({ fileKey: '7uojx6Z3tpeCvuUWl1CAvg', nodeId: undefined })
+  })
 })

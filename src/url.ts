@@ -18,7 +18,12 @@ export function parseFigmaRef(input: string): FigmaRef {
     throw new Error(`Figma URL 또는 fileKey가 아닙니다: ${input}`)
   }
 
-  const m = url.pathname.match(/\/(?:file|design|proto|board)\/([A-Za-z0-9]+)/)
+  // Hostname 검증: figma.com 또는 www.figma.com만 허용
+  if (url.hostname !== 'figma.com' && url.hostname !== 'www.figma.com') {
+    throw new Error(`Figma 도메인이 아닙니다: ${input}`)
+  }
+
+  const m = url.pathname.match(/\/(?:file|design|proto)\/([A-Za-z0-9]+)/)
   if (!m) throw new Error(`Figma 파일 URL이 아닙니다 (file/design/proto 경로 없음): ${input}`)
 
   const rawNodeId = url.searchParams.get('node-id')
