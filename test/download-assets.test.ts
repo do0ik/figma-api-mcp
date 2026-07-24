@@ -71,4 +71,58 @@ describe('download_assets', () => {
     expect(existsSync(data.saved[0].path)).toBe(true)
     expect(data.failed).toEqual([])
   })
+
+  it('outDir이 프로젝트 외부 경로면 에러를 반환한다', async () => {
+    dir = mkdtempSync(join(tmpdir(), 'figma-mcp-assets-'))
+    const client = await connect({
+      cwd: dir,
+      client: {
+        request: async () => ({
+          err: null,
+          images: { '1:1': 'https://s3.example.com/img.svg' },
+        } as any),
+        download: async () => new TextEncoder().encode('<svg/>').buffer as ArrayBuffer,
+      },
+    })
+
+    const result = await client.callTool({
+      name: 'download_assets',
+      arguments: { url: 'FILEKEY789', nodeIds: ['1:1'], outDir: '../evil', format: 'svg' },
+    })
+
+    expect(result.isError).toBe(true)
+    expect(textOf(result)).toContain('내부')
+  })
+
+  it('노드 중 download 실패 시 해당 노드만 failed에 추가하고 계속 진행한다', async () => {
+    dir = mkdtempSync(join(tmpdir(), 'figma-mcp-assets-'))
+    const client = await connect({
+      cwd: dir,
+      client: {
+        request: async () => ({
+          err: null,
+          images: {
+            '2:1': 'https://s3.example.com/icon1.svg',
+            '2:2': 'https://s3.example.com/icon2.svg',
+          },
+        } as any),
+        download: async (url: string) => {
+          if (url.includes('icon2')) {
+            throw new Error('Download failed')
+          }
+          return new TextEncoder().encode('<svg/>').buffer as ArrayBuffer
+        },
+      },
+    })
+
+    const result = await client.callTool({
+      name: 'download_assets',
+      arguments: { url: 'FILEKEY999', nodeIds: ['2:1', '2:2'], format: 'svg' },
+    })
+
+    const data = JSON.parse(textOf(result))
+    expect(data.saved).toHaveLength(1)
+    expect(data.saved[0]).toMatchObject({ nodeId: '2:1' })
+    expect(data.failed).toEqual(['2:2'])
+  })
 })

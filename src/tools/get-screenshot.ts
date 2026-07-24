@@ -39,7 +39,7 @@ export function registerGetScreenshot(server: McpServer, deps: Deps): void {
         const buf = await deps.client.download(imageUrl)
         const outDir = join(deps.cwd, '.figma-mcp', 'screenshots')
         mkdirSync(outDir, { recursive: true })
-        const file = join(outDir, `${ref.fileKey}_${id.replace(/[:;]/g, '-')}.${format}`)
+        const file = join(outDir, `${ref.fileKey}_${id.replace(/[^A-Za-z0-9_-]/g, '-')}.${format}`)
         writeFileSync(file, Buffer.from(buf))
         return ok({ path: file, format, scale })
       } catch (e) {
