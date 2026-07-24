@@ -4,6 +4,7 @@ import { registerGetScreen } from './tools/get-screen.js'
 import { registerListScreens } from './tools/list-screens.js'
 import { registerGetScreenshot } from './tools/get-screenshot.js'
 import { registerGetStyles } from './tools/get-styles.js'
+import { registerGetComponents } from './tools/get-components.js'
 
 export function createServer(deps: Deps): McpServer {
   const server = new McpServer({ name: 'figma-api-mcp', version: '0.1.0' })
@@ -11,5 +12,6 @@ export function createServer(deps: Deps): McpServer {
   registerListScreens(server, deps)
   registerGetScreenshot(server, deps)
   registerGetStyles(server, deps)
+  registerGetComponents(server, deps)
   return server
 }
