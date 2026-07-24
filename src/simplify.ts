@@ -44,7 +44,7 @@ function toColor(c: { r: number; g: number; b: number; a?: number }, opacity = 1
   return `rgba(${channel(c.r)}, ${channel(c.g)}, ${channel(c.b)}, ${+a.toFixed(3)})`
 }
 
-function paints(list?: any[]): string[] | undefined {
+export function paints(list?: any[]): string[] | undefined {
   const out = (list ?? [])
     .filter((p) => p.visible !== false)
     .map((p) => {
