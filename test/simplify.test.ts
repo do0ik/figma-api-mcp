@@ -16,12 +16,15 @@ describe('simplifyNode', () => {
       gap: 16,
       padding: [24, 20, 24, 20],
       align: 'CENTER',
-      justify: 'CENTER',
+      justify: 'SPACE_BETWEEN',
     })
+    expect(result.cornerRadius).toBe(12)
   })
 
   it('SOLID fill을 hex로, 알파는 rgba로 변환한다', () => {
     expect(result.fills).toEqual(['#ffffff'])
+    const title = result.children!.find((c) => c.id === '1:274')!
+    expect(title.fills).toEqual(['#111111'])
     const button = result.children!.find((c) => c.id === '1:276')!
     expect(button.fills).toEqual(['rgba(51, 102, 255, 0.5)'])
   })
@@ -30,6 +33,7 @@ describe('simplifyNode', () => {
     const title = result.children!.find((c) => c.id === '1:274')!
     expect(title.text).toBe('로그인')
     expect(title.typography).toMatchObject({ fontFamily: 'Pretendard', fontSize: 24, fontWeight: 700 })
+    expect(title.typography!.letterSpacing).toBeUndefined()
   })
 
   it('벡터 geometry 필드를 제거한다', () => {
@@ -46,5 +50,12 @@ describe('simplifyNode', () => {
     const button = result.children!.find((c) => c.id === '1:276')!
     expect(button.componentId).toBe('9:99')
     expect(button.componentName).toBe('Button/Primary')
+  })
+
+  it('버튼 노드의 opacity, cornerRadius, effects를 보존한다', () => {
+    const button = result.children!.find((c) => c.id === '1:276')!
+    expect(button.opacity).toBe(0.8)
+    expect(button.cornerRadius).toBe(8)
+    expect(button.effects).toEqual(['drop_shadow'])
   })
 })

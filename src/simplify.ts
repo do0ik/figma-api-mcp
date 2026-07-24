@@ -89,7 +89,7 @@ export function simplifyNode(
   s.fills = paints(node.fills)
   s.strokes = paints(node.strokes)
   if (s.strokes && typeof node.strokeWeight === 'number') s.strokeWeight = node.strokeWeight
-  if (node.rectangleCornerRadii) s.cornerRadius = node.rectangleCornerRadii
+  if (Array.isArray(node.rectangleCornerRadii) && node.rectangleCornerRadii.length) s.cornerRadius = node.rectangleCornerRadii
   else if (typeof node.cornerRadius === 'number' && node.cornerRadius > 0) {
     s.cornerRadius = node.cornerRadius
   }
@@ -103,7 +103,7 @@ export function simplifyNode(
       fontSize: st.fontSize,
       fontWeight: st.fontWeight,
       lineHeight: st.lineHeightPx,
-      letterSpacing: st.letterSpacing || undefined,
+      letterSpacing: st.letterSpacing || undefined, // 0은 기본값이므로 생략 (축약 원칙)
       textAlign: st.textAlignHorizontal,
     }
   }
