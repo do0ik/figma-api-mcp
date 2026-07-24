@@ -1,0 +1,49 @@
+{
+  "id": "1:273",
+  "name": "Login Screen",
+  "type": "FRAME",
+  "absoluteBoundingBox": { "x": 0, "y": 0, "width": 375, "height": 812 },
+  "layoutMode": "VERTICAL",
+  "itemSpacing": 16,
+  "paddingTop": 24, "paddingRight": 20, "paddingBottom": 24, "paddingLeft": 20,
+  "primaryAxisAlignItems": "CENTER",
+  "counterAxisAlignItems": "CENTER",
+  "fills": [{ "type": "SOLID", "color": { "r": 1, "g": 1, "b": 1, "a": 1 } }],
+  "strokes": [],
+  "cornerRadius": 12,
+  "fillGeometry": [{ "path": "M0 0L375 0L375 812L0 812Z", "windingRule": "NONZERO" }],
+  "strokeGeometry": [],
+  "children": [
+    {
+      "id": "1:274",
+      "name": "Title",
+      "type": "TEXT",
+      "characters": "로그인",
+      "absoluteBoundingBox": { "x": 20, "y": 24, "width": 335, "height": 32 },
+      "fills": [{ "type": "SOLID", "color": { "r": 0.06666, "g": 0.06666, "b": 0.06666, "a": 1 } }],
+      "style": {
+        "fontFamily": "Pretendard",
+        "fontSize": 24,
+        "fontWeight": 700,
+        "lineHeightPx": 32,
+        "letterSpacing": 0,
+        "textAlignHorizontal": "LEFT"
+      }
+    },
+    {
+      "id": "1:275",
+      "name": "Hidden Layer",
+      "type": "RECTANGLE",
+      "visible": false,
+      "fills": []
+    },
+    {
+      "id": "1:276",
+      "name": "Login Button",
+      "type": "INSTANCE",
+      "componentId": "9:99",
+      "absoluteBoundingBox": { "x": 20, "y": 700, "width": 335, "height": 48 },
+      "fills": [{ "type": "SOLID", "color": { "r": 0.2, "g": 0.4, "b": 1, "a": 1 }, "opacity": 0.5 }]
+    }
+  ]
+}
