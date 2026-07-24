@@ -37,7 +37,7 @@ export function registerFigmaApiCall(server: McpServer, deps: Deps, endpoints: E
         }
 
         const data = await deps.client.request<unknown>(path, params, { method, body })
-        const text = JSON.stringify(data)
+        const text = JSON.stringify(data, null, 2) // 실제 전송 형태(ok()의 pretty-print)와 동일한 직렬화로 측정
         if (text.length > MAX_CHARS) {
           return ok({
             truncated: true,

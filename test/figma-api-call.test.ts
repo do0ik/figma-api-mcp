@@ -39,7 +39,8 @@ describe('figma_api_call', () => {
 
   it('60,000자 초과 응답은 절삭한다', async () => {
     const bigResponse = { big: 'x'.repeat(100_000) }
-    const originalLength = JSON.stringify(bigResponse).length
+    // note의 길이는 실제 전송 형태(ok()의 pretty-print, null, 2)로 측정된 값과 일치해야 한다
+    const originalLength = JSON.stringify(bigResponse, null, 2).length
 
     const client = await connect({
       cwd: '/tmp',
