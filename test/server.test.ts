@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { createServer } from '../src/server.js'
+import type { Deps } from '../src/tools/deps.js'
+
+/** 도구 테스트 공용: 서버-클라이언트를 InMemory로 연결해 Client를 돌려준다 */
+export async function connect(deps: Deps): Promise<Client> {
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
+  await createServer(deps).connect(serverTransport)
+  const client = new Client({ name: 'test-client', version: '0.0.0' })
+  await client.connect(clientTransport)
+  return client
+}
+
+export function textOf(result: any): string {
+  return result.content[0].text as string
+}
+
+const NODES_RESPONSE = {
+  name: 'AIM Design',
+  nodes: {
+    '1:273': {
+      document: {
+        id: '1:273',
+        name: 'Login Screen',
+        type: 'FRAME',
+        absoluteBoundingBox: { x: 0, y: 0, width: 375, height: 812 },
+        fills: [{ type: 'SOLID', color: { r: 1, g: 1, b: 1, a: 1 } }],
+      },
+      components: { '9:99': { name: 'Button/Primary' } },
+    },
+  },
+}
+
+describe('get_screen', () => {
+  it('URL을 파싱해 축약된 노드를 반환한다', async () => {
+    const calls: string[] = []
+    const client = await connect({
+      cwd: '/tmp',
+      client: {
+        request: async (path: string, params?: any) => {
+          calls.push(`${path}?ids=${params?.ids}`)
+          return NODES_RESPONSE as any
+        },
+        download: async () => new ArrayBuffer(0),
+      },
+    })
+
+    const result = await client.callTool({
+      name: 'get_screen',
+      arguments: { url: 'https://www.figma.com/design/FILEKEY123/App?node-id=1-273' },
+    })
+
+    expect(calls).toEqual(['/v1/files/FILEKEY123/nodes?ids=1:273'])
+    const data = JSON.parse(textOf(result))
+    expect(data.fileName).toBe('AIM Design')
+    expect(data.node.name).toBe('Login Screen')
+    expect(data.node.fills).toEqual(['#ffffff'])
+    expect(data.hint).toContain('get_screenshot')
+  })
+
+  it('node-id가 없으면 list_screens를 안내하는 에러', async () => {
+    const client = await connect({
+      cwd: '/tmp',
+      client: { request: async () => ({}) as any, download: async () => new ArrayBuffer(0) },
+    })
+    const result = await client.callTool({
+      name: 'get_screen',
+      arguments: { url: 'https://www.figma.com/design/FILEKEY123/App' },
+    })
+    expect(result.isError).toBe(true)
+    expect(textOf(result)).toContain('list_screens')
+  })
+})
