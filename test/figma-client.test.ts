@@ -49,6 +49,21 @@ describe('FigmaClient', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
+  it('429 Retry-After가 상한(maxRetryAfterMs)을 초과하면 재시도 없이 즉시 FigmaError(429)를 던진다', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(429, {}, { 'retry-after': '397641' }))
+    vi.stubGlobal('fetch', fetchMock)
+    const sleep = vi.fn().mockResolvedValue(undefined)
+
+    const client = new FigmaClient({ token: 't', sleep })
+    const err = await client.request('/v1/me').catch((e: unknown) => e)
+
+    expect(err).toBeInstanceOf(FigmaError)
+    expect((err as FigmaError).status).toBe(429)
+    expect((err as Error).message).toMatch(/한도/)
+    expect(sleep).not.toHaveBeenCalled()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it('재시도 초과 시 FigmaError(429)', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(429, {}, { 'retry-after': '1' })))
     const client = new FigmaClient({ token: 't', maxRetries: 2, sleep: async () => {} })

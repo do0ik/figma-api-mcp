@@ -13,6 +13,8 @@ export interface FigmaClientOptions {
   baseUrl?: string
   maxRetries?: number
   sleep?: (ms: number) => Promise<void>
+  /** 429 Retry-After 대기 시간 상한(ms). 이를 초과하면 재시도하지 않고 즉시 에러를 던진다. 기본 30_000ms. */
+  maxRetryAfterMs?: number
 }
 
 const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
@@ -21,11 +23,13 @@ export class FigmaClient {
   private baseUrl: string
   private maxRetries: number
   private sleep: (ms: number) => Promise<void>
+  private maxRetryAfterMs: number
 
   constructor(private opts: FigmaClientOptions) {
     this.baseUrl = opts.baseUrl ?? 'https://api.figma.com'
     this.maxRetries = opts.maxRetries ?? 3
     this.sleep = opts.sleep ?? defaultSleep
+    this.maxRetryAfterMs = opts.maxRetryAfterMs ?? 30_000
   }
 
   async request<T>(
@@ -57,6 +61,14 @@ export class FigmaClient {
         const waitMs = Number.isFinite(retryAfter) && retryAfter > 0
           ? retryAfter * 1000
           : 2 ** attempt * 1000
+
+        if (waitMs > this.maxRetryAfterMs) {
+          throw new FigmaError(
+            429,
+            `Figma API 사용량 한도 초과. ${Math.ceil(waitMs / 1000)}초(약 ${(waitMs / 3_600_000).toFixed(1)}시간) 후 재시도 가능합니다. 플랜 티어 한도일 수 있으니 https://www.figma.com/developers/api#rate-limits 를 확인하세요.`,
+          )
+        }
+
         await this.sleep(waitMs)
         continue
       }
