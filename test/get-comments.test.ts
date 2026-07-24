@@ -50,5 +50,6 @@ describe('get_comments', () => {
       resolved: true,
     })
     expect(data.comments[1].replies).toEqual([])
+    expect(data.comments[1].nodeId).toBeUndefined()
   })
 })
