@@ -62,4 +62,16 @@ describe('FigmaClient', () => {
     expect(err).toBeInstanceOf(FigmaError)
     expect((err as Error).message).toMatch(/PAT|토큰/)
   })
+
+  it('path에 호스트 주입 시도가 있으면 fetch 호출 없이 FigmaError(400)을 던진다', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+
+    const client = new FigmaClient({ token: 'figd_test' })
+    const err = await client.request('@evil.com/v1/me').catch((e: unknown) => e)
+
+    expect(err).toBeInstanceOf(FigmaError)
+    expect((err as FigmaError).status).toBe(400)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
 })

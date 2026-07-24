@@ -22,6 +22,10 @@ export function registerFigmaApiCall(server: McpServer, deps: Deps, endpoints: E
     },
     async ({ method, path, params, body }) => {
       try {
+        if (!/^\/v\d+\//.test(path)) {
+          return fail(`path는 /v1/... 형태의 API 경로여야 합니다: ${path}`)
+        }
+
         if (endpoints.length) {
           const matched = matchEndpoint(endpoints, method, path)
           if (!matched) {

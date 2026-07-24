@@ -61,4 +61,24 @@ describe('figma_api_call', () => {
     expect(data.truncated).toBe(true)
     expect(data.note).toContain(String(originalLength))
   })
+
+  it('형식이 잘못된 path(호스트 주입 시도)는 endpoints 검증 이전에 거부한다', async () => {
+    const client = await connect({
+      cwd: '/tmp',
+      client: {
+        request: async () => {
+          throw new Error('request()가 호출되면 안 된다')
+        },
+        download: async () => new ArrayBuffer(0),
+      },
+    })
+
+    const result = await client.callTool({
+      name: 'figma_api_call',
+      arguments: { method: 'GET', path: '@evil.com/v1/me' },
+    })
+
+    expect(result.isError).toBe(true)
+    expect(textOf(result)).toContain('형태')
+  })
 })

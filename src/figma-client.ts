@@ -35,6 +35,9 @@ export class FigmaClient {
   ): Promise<T> {
     const token = typeof this.opts.token === 'function' ? this.opts.token() : this.opts.token
     const url = new URL(this.baseUrl + path)
+    if (url.host !== new URL(this.baseUrl).host) {
+      throw new FigmaError(400, `허용되지 않은 호스트로의 요청입니다: ${url.host}`)
+    }
     for (const [k, v] of Object.entries(params ?? {})) {
       if (v !== undefined) url.searchParams.set(k, String(v))
     }
