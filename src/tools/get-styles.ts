@@ -20,7 +20,7 @@ export function registerGetStyles(server: McpServer, deps: Deps): void {
         const meta = await deps.client.request<any>(`/v1/files/${ref.fileKey}/styles`)
         const styles: any[] = meta.meta?.styles ?? []
 
-        const colors: Record<string, string> = {}
+        const colors: Record<string, string | string[]> = {}
         const typography: Record<string, unknown> = {}
         const effects: Record<string, string[]> = {}
 
@@ -32,7 +32,7 @@ export function registerGetStyles(server: McpServer, deps: Deps): void {
             if (!doc) continue
             if (s.style_type === 'FILL') {
               const fills = paints(doc.fills)
-              if (fills?.length) colors[s.name] = fills.length === 1 ? fills[0] : (fills as any)
+              if (fills?.length) colors[s.name] = fills.length === 1 ? fills[0] : fills
             } else if (s.style_type === 'TEXT') {
               const st = doc.style ?? {}
               typography[s.name] = {
