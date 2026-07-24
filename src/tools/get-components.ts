@@ -42,7 +42,9 @@ export function registerGetComponents(server: McpServer, deps: Deps): void {
         return ok({
           source: 'file',
           components,
-          hint: 'publish된 컴포넌트가 없어 파일 내 컴포넌트 맵을 반환했습니다.',
+          hint: components.length
+            ? 'publish된 컴포넌트가 없어 파일 내 컴포넌트 맵을 반환했습니다.'
+            : 'publish된 컴포넌트가 없고 파일 수준에서도 수집되지 않았습니다. 특정 화면의 컴포넌트는 get_screen 결과의 componentId/componentName에서 확인하세요.',
         })
       } catch (e) {
         return fail(e)

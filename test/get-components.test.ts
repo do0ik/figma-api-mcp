@@ -57,4 +57,26 @@ describe('get_components', () => {
     expect(data.components[0].description).toBeUndefined()
     expect(data.hint).toContain('파일 내 컴포넌트')
   })
+
+  it('published도 파일 components 맵도 비어있으면 get_screen 안내 hint를 반환한다', async () => {
+    const client = await connect({
+      cwd: '/tmp',
+      client: {
+        request: async (path: string) => {
+          if (path === '/v1/files/FILEKEY123ABC/components') return { meta: { components: [] } } as any
+          if (path === '/v1/files/FILEKEY123ABC') {
+            return { name: 'F', document: { children: [] }, components: {} } as any
+          }
+          throw new Error(`unexpected: ${path}`)
+        },
+        download: async () => new ArrayBuffer(0),
+      },
+    })
+
+    const result = await client.callTool({ name: 'get_components', arguments: { url: 'FILEKEY123ABC' } })
+    const data = JSON.parse(textOf(result))
+    expect(data.source).toBe('file')
+    expect(data.components).toEqual([])
+    expect(data.hint).toContain('get_screen')
+  })
 })
