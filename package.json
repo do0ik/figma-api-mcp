@@ -1,0 +1,33 @@
+{
+  "name": "figma-api-mcp",
+  "version": "0.1.0",
+  "description": "Figma 공식 REST API 명세 기반 MCP 서버",
+  "type": "module",
+  "bin": {
+    "figma-api-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "prepare": "npm run build"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@figma/rest-api-spec": "^0.41.0",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "yaml": "^2.9.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  }
+}
