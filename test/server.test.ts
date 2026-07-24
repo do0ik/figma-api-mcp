@@ -4,10 +4,16 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { createServer } from '../src/server.js'
 import type { Deps } from '../src/tools/deps.js'
 
+/** figma_api_call 명세 검증 테스트용 최소 엔드포인트 목록 (loadEndpoints()의 실제 dist 산출물과 무관) */
+const TEST_ENDPOINTS = [
+  { method: 'GET', path: '/v1/files/{file_key}/versions', summary: 'Get versions' },
+  { method: 'GET', path: '/v1/files/{file_key}', summary: 'Get file' },
+]
+
 /** 도구 테스트 공용: 서버-클라이언트를 InMemory로 연결해 Client를 돌려준다 */
 export async function connect(deps: Deps): Promise<Client> {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
-  await createServer(deps).connect(serverTransport)
+  await createServer(deps, { endpoints: TEST_ENDPOINTS }).connect(serverTransport)
   const client = new Client({ name: 'test-client', version: '0.0.0' })
   await client.connect(clientTransport)
   return client
