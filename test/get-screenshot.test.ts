@@ -33,6 +33,8 @@ describe('get_screenshot', () => {
     })
 
     const data = JSON.parse(textOf(result))
+    expect(data.format).toBe('png')
+    expect(data.scale).toBe(2)
     expect(data.path).toBe(join(dir, '.figma-mcp', 'screenshots', 'FILEKEY123_1-273.png'))
     expect(existsSync(data.path)).toBe(true)
     expect(readFileSync(data.path, 'utf8')).toBe('PNGDATA')
