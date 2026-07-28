@@ -34,6 +34,7 @@ describe('simplifyNode', () => {
     expect(title.text).toBe('로그인')
     expect(title.typography).toMatchObject({ fontFamily: 'Pretendard', fontSize: 24, fontWeight: 700 })
     expect(title.typography!.letterSpacing).toBeUndefined()
+    expect(title.typography!.textAutoResize).toBeUndefined()
   })
 
   it('벡터 geometry 필드를 제거한다', () => {

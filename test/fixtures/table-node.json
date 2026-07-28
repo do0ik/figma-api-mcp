@@ -7,6 +7,8 @@
   "individualStrokeWeights": { "top": 1, "right": 0, "bottom": 1, "left": 0 },
   "strokeAlign": "OUTSIDE",
   "layoutMode": "VERTICAL",
+  "clipsContent": true,
+  "constraints": { "horizontal": "LEFT_RIGHT", "vertical": "TOP" },
   "children": [
     {
       "id": "6497:13636", "name": "Row", "type": "FRAME",
@@ -21,7 +23,15 @@
           "strokeWeight": 1,
           "individualStrokeWeights": { "top": 1, "right": 0, "bottom": 0, "left": 0 },
           "strokeAlign": "INSIDE",
-          "layoutSizingHorizontal": "FIXED", "layoutGrow": 0
+          "layoutSizingHorizontal": "FIXED", "layoutGrow": 0,
+          "children": [
+            {
+              "id": "6497:13639", "name": "Label", "type": "TEXT",
+              "characters": "만기일",
+              "absoluteBoundingBox": { "x": -28, "y": -369, "width": 60, "height": 20 },
+              "style": { "fontFamily": "Pretendard", "fontSize": 14, "fontWeight": 600, "lineHeightPx": 20, "textAlignHorizontal": "LEFT", "textAlignVertical": "CENTER", "textAutoResize": "HEIGHT" }
+            }
+          ]
         },
         {
           "id": "6497:13638", "name": "Value Cell", "type": "FRAME",
@@ -30,7 +40,8 @@
           "strokeWeight": 1,
           "individualStrokeWeights": { "top": 1, "right": 0, "bottom": 0, "left": 0 },
           "strokeAlign": "INSIDE",
-          "layoutSizingHorizontal": "FILL", "layoutGrow": 1
+          "layoutSizingHorizontal": "FILL", "layoutGrow": 1,
+          "constraints": { "horizontal": "SCALE", "vertical": "TOP" }
         }
       ]
     }
