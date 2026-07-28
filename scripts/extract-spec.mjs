@@ -59,3 +59,43 @@ if (!endpoints.length) throw new Error('명세에서 엔드포인트를 하나�
 mkdirSync('dist/spec', { recursive: true })
 writeFileSync('dist/spec/endpoints.json', JSON.stringify(endpoints, null, 2))
 console.error(`[extract-spec] ${endpoints.length}개 엔드포인트 추출 완료 (spec v${pkgVersion})`)
+
+// --- 노드 속성 감사용 명세 추출 ---
+// Node.discriminator.mapping을 순회하며 각 노드 타입 스키마(및 allOf로 참조되는 상위 스키마)의
+// 프로퍼티를 모두 모은다. simplify.ts의 HANDLED/IGNORED 분류(src/property-classification.ts)와
+// 대조해 "명세에는 있는데 아무도 분류하지 않은 필드"를 감사 테스트(test/node-properties-audit.test.ts)로 잡아낸다.
+function refName(ref) {
+  return ref.split('/').pop()
+}
+
+function collectProps(schemaName, schemas, visited = new Set()) {
+  if (visited.has(schemaName)) return new Set()
+  visited.add(schemaName)
+  const schema = schemas[schemaName]
+  if (!schema) return new Set()
+  const props = new Set(Object.keys(schema.properties ?? {}))
+  for (const sub of schema.allOf ?? []) {
+    if (sub.$ref) for (const p of collectProps(refName(sub.$ref), schemas, visited)) props.add(p)
+    else for (const p of Object.keys(sub.properties ?? {})) props.add(p)
+  }
+  return props
+}
+
+const schemas = doc.components.schemas
+if (!schemas.Node?.discriminator?.mapping) {
+  throw new Error('명세에서 Node discriminator를 찾지 못했습니다 — extract-spec 갱신 필요')
+}
+const byProperty = new Map()
+for (const [nodeType, ref] of Object.entries(schemas.Node.discriminator.mapping)) {
+  for (const p of collectProps(refName(ref), schemas)) {
+    if (!byProperty.has(p)) byProperty.set(p, new Set())
+    byProperty.get(p).add(nodeType)
+  }
+}
+for (const p of collectProps('TypeStyle', schemas)) byProperty.set(`style.${p}`, new Set(['TEXT']))
+
+const nodeProperties = [...byProperty.entries()]
+  .map(([property, types]) => ({ property, nodeTypes: [...types].sort() }))
+  .sort((a, b) => a.property.localeCompare(b.property))
+writeFileSync('dist/spec/node-properties.json', JSON.stringify(nodeProperties, null, 2))
+console.error(`[extract-spec] ${nodeProperties.length}개 노드 속성 추출 완료`)
