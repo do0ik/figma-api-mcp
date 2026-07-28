@@ -56,6 +56,6 @@ describe('simplifyNode', () => {
     const button = result.children!.find((c) => c.id === '1:276')!
     expect(button.opacity).toBe(0.8)
     expect(button.cornerRadius).toBe(8)
-    expect(button.effects).toEqual(['drop_shadow'])
+    expect(button.effects).toEqual([{ type: 'drop_shadow' }])
   })
 })

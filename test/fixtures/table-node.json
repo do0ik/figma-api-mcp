@@ -1,0 +1,38 @@
+{
+  "id": "6497:13629", "name": "Info Table", "type": "FRAME",
+  "absoluteBoundingBox": { "x": -40, "y": -379, "width": 327, "height": 360 },
+  "absoluteRenderBounds": { "x": -41, "y": -380, "width": 329, "height": 362 },
+  "strokes": [{ "type": "SOLID", "color": { "r": 0.1647, "g": 0.1961, "b": 0.2275, "a": 1 } }],
+  "strokeWeight": 1,
+  "individualStrokeWeights": { "top": 1, "right": 0, "bottom": 1, "left": 0 },
+  "strokeAlign": "OUTSIDE",
+  "layoutMode": "VERTICAL",
+  "children": [
+    {
+      "id": "6497:13636", "name": "Row", "type": "FRAME",
+      "absoluteBoundingBox": { "x": -40, "y": -379, "width": 327, "height": 40 },
+      "absoluteRenderBounds": { "x": -40, "y": -379, "width": 327, "height": 40 },
+      "layoutMode": "HORIZONTAL",
+      "children": [
+        {
+          "id": "6497:13637", "name": "Label Cell", "type": "FRAME",
+          "absoluteBoundingBox": { "x": -40, "y": -379, "width": 130, "height": 40 },
+          "strokes": [{ "type": "SOLID", "color": { "r": 0.1647, "g": 0.1961, "b": 0.2275, "a": 1 } }],
+          "strokeWeight": 1,
+          "individualStrokeWeights": { "top": 1, "right": 0, "bottom": 0, "left": 0 },
+          "strokeAlign": "INSIDE",
+          "layoutSizingHorizontal": "FIXED", "layoutGrow": 0
+        },
+        {
+          "id": "6497:13638", "name": "Value Cell", "type": "FRAME",
+          "absoluteBoundingBox": { "x": 90, "y": -379, "width": 197, "height": 40 },
+          "strokes": [{ "type": "SOLID", "color": { "r": 0.1647, "g": 0.1961, "b": 0.2275, "a": 1 } }],
+          "strokeWeight": 1,
+          "individualStrokeWeights": { "top": 1, "right": 0, "bottom": 0, "left": 0 },
+          "strokeAlign": "INSIDE",
+          "layoutSizingHorizontal": "FILL", "layoutGrow": 1
+        }
+      ]
+    }
+  ]
+}
